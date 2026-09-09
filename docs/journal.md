@@ -98,3 +98,61 @@ Pour mesurer l'apport de chaque brique, on évalue **deux configurations** :
 ---
 
 *(Le journal est complété à chaque étape — voir les entrées datées suivantes.)*
+
+---
+
+## 2026-09-09 — Étape 1 (fin) : pipeline, chaîne RAG, évaluation baseline
+
+### Pipeline de données (commit `eb773d9`)
+
+- **OCR vision : 84/84 pages transcrites, 0 échec** (cache disque page par page —
+  reprise gratuite après chaque interruption). Chaque page ≈ 20-30 s.
+- Corpus principal nettoyé (suppression conservative du bruit d'interface Reddit) :
+  **89 chunks validés Pydantic** ; baseline reconstruite telle quelle : **302 chunks**
+  (EasyOCR + Excel texte brut).
+- Index FAISS `main` et `baseline` construits (embeddings locaux, cosinus).
+- **Bug Windows débusqué** : `faiss.write_index`/`read_index` échouent sur les chemins
+  non-ASCII (le dossier contient « Évaluez ») → passage par sérialisation mémoire
+  (`faiss.serialize_index`) + écriture Python. Correctif documenté dans
+  `src/vector_store.py`.
+- Métadonnées des 4 fils extraites par **agent Pydantic AI** (`ReportMetadata` validé).
+  Obstacle : le mode de sortie « appel d'outil » produit parfois une sortie vide valide
+  → stratégie de secours `PromptedOutput` (JSON par prompt) intégrée au pipeline et
+  immédiatement utile (Reddit 3 et 4).
+
+### Chaîne RAG (commit `d7357e3`)
+
+- `src/rag_chain.py` : réponse structurée `ReponseRAG` (texte, points clés, sources,
+  confiance) via Pydantic AI, avec 3 niveaux de repli (jamais de crash).
+- **Logfire** : spans hiérarchiques `rag.requete > rag.recuperation > rag.generation`
+  visibles en console (mode local ; cloud si `LOGFIRE_TOKEN` fourni).
+- Test réel : la baseline hallucine sur les questions chiffrées (confirme le constat
+  de Sarah) ; la version `main` répond de façon sourcée et honnête sur le texte.
+
+### Évaluation baseline RAGAS (commit `80fa780`)
+
+Jeu de test : **18 questions** catégorisées (5 simples, 4 complexes, 4 bruitées,
+4 numériques, 1 mixte) avec références vérifiées (les références numériques sont
+calculées depuis l'Excel, pas écrites de mémoire).
+
+**Scores baseline (moyennes, 0 = pire, 1 = parfait) :**
+
+| Catégorie | Fidélité | Pertinence | Précision ctx | Rappel ctx |
+|---|---|---|---|---|
+| simple | 0,771 | 0,778 | 0,497 | 0,450 |
+| complexe | 0,747 | 0,431 | 0,404 | 0,000 |
+| bruitée | 0,476 | 0,319 | 0,675 | 0,500 |
+| **numérique** | **0,278** | 0,387 | **0,050** | **0,000** |
+| mixte | 0,238 | 0,000 | 0,000 | 0,000 |
+| **GLOBAL** | **0,561** | **0,469** | **0,389** | **0,236** |
+
+**Lecture data scientist** : le prototype est correct sur les questions textuelles
+simples, mais s'effondre dès que la réponse exige des chiffres (précision du contexte
+0,05 : les bons passages de l'Excel noyé en texte brut ne sont quasiment jamais
+récupérés) ou une synthèse multi-documents (rappel 0,0 sur les questions complexes).
+C'est exactement le diagnostic annoncé par Sarah — désormais **quantifié**.
+
+Obstacles : évaluation longue (le modèle « raisonne » ~25-37 s/question) → script
+conçu incrémental (cache des réponses + CSV ligne par ligne) ; ajustements RAGAS :
+`bypass_temperature=True`, timeout 240 s, adaptateur d'embeddings pour la télémétrie,
+`max_tokens=8000` (les prompts faithfulness sont longs).
