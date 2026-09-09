@@ -1,0 +1,128 @@
+[
+  {
+    "id": "simple_01",
+    "categorie": "simple",
+    "question": "Quelles équipes ont le plus impressionné les fans dans le fil Reddit 1 ?",
+    "reference": "Le Magic d'Orlando d'abord : malgré une attaque pauvre en shooteurs, le duo d'ailiers Paolo Banchero et Franz Wagner a mené le champion en titre (Boston) au bord de l'élimination. Les Pacers d'Indiana ensuite (attaque capable de battre tout le monde, Siakam sous-coté, Haliburton en meneur, crédit à Carlisle). Les Timberwolves du Minnesota aussi, portés par Julius Randle (une « révélation ») et Anthony Edwards. Les Pistons de Cade Cunningham sont également cités.",
+    "attendu": "Citer le Magic (Banchero/Wagner), les Pacers et les Timberwolves (Randle/Edwards), sans inventer d'autres équipes."
+  },
+  {
+    "id": "simple_02",
+    "categorie": "simple",
+    "question": "Pourquoi une finale entre les deux meilleures équipes des playoffs est-elle jugée ennuyeuse selon le fil Reddit 2 ?",
+    "reference": "Parce que la NBA est une ligue de superstars et de marketing : OKC et Indiana sont des petits marchés sans icônes médiatiques (SGA vu comme un MVP « ennuyeux », Haliburton jugé surcoté), le style de jeu déplaît (flopping et chasse aux fautes de SGA), et les médias comme ESPN ne savent vendre que les grandes stars et les gros marchés. Résultat : audiences TV en baisse malgré un basket collectif de qualité.",
+    "attendu": "Citer le manque de superstars/marketing, les petits marchés, le style de jeu (flopping) et l'impact sur les audiences TV."
+  },
+  {
+    "id": "simple_03",
+    "categorie": "simple",
+    "question": "Que soutient le fil Reddit 3 sur Reggie Miller ?",
+    "reference": "Que Reggie Miller est la première option la plus efficace de l'histoire des playoffs NBA : meilleur rTS% (true shooting relatif à son ère) parmi 20 grandes premières options (devant Kawhi Leonard à 112, Jerry West et Stephen Curry à 110 ; 115 sur son prime 1991-2002), avec 14 séries gagnées sans coéquipier Hall of Famer (hors Chris Mullin, 34 ans). Le débat porte aussi sur sa « gravity » hors ballon (ses courses à travers les écrans portaient l'attaque des Pacers) et la rivalité Pacers-Knicks qui a inspiré le fil.",
+    "attendu": "Restituer la thèse (1re option la plus efficace des playoffs, rTS%), le débat sur le rTS% et la gravity, et la rivalité Pacers-Knicks."
+  },
+  {
+    "id": "simple_04",
+    "categorie": "simple",
+    "question": "Pourquoi Julius Randle est-il décrit comme une révélation dans le fil Reddit 1 ?",
+    "reference": "Parce que son « bully ball » fonctionne parfaitement en attaque : il domine ses adversaires en un-contre-un, fait la bonne lecture quand la défense double, et défend avec le buste plutôt qu'avec les mains, ce qui lui évite les fautes que prenait Karl-Anthony Towns. Son physique est présenté comme une raison majeure de l'essoufflement de LeBron James, et il shoote à 45 % à 3 points contre 33 % en carrière.",
+    "attendu": "Expliquer le retournement de réputation de Randle : bully ball efficace, défense propre, impact physique sur LeBron, adresse à 3 points."
+  },
+  {
+    "id": "simple_05",
+    "categorie": "simple",
+    "question": "Quelles critiques sont adressées au Magic d'Orlando dans le fil Reddit 1 ?",
+    "reference": "L'attaque du Magic est très critiquée : qualifiée de « basketball terrorism », sans aucun shooteur, comparée au basket des années 2000, avec un supporting cast offensif « ridiculement mauvais » autour de Banchero et Wagner. Certains accusent aussi Orlando (et Houston) de jouer comme une équipe de football, en durcissant le jeu jusqu'à blesser les adversaires plutôt qu'en gagnant par le talent. Les blessures récurrentes (Suggs, l'autre frère Wagner absents) sont également soulignées.",
+    "attendu": "Restituer les deux griefs : attaque indigente (pas de shooteurs ni de meneur) et physicalité jugée dangereuse, plus le problème des blessures."
+  },
+  {
+    "id": "complexe_01",
+    "categorie": "complexe",
+    "question": "Compare les arguments pour et contre la thèse « Reggie Miller est la première option la plus efficace de l'histoire des playoffs » dans le fil Reddit 3.",
+    "reference": "Pour : meilleur rTS% relatif à l'ère parmi 20 grandes premières options (l'écart Miller-Kawhi équivaut à l'écart Jordan-Kobe) ; rTS de 115 sur son prime 1991-2002 ; longévité et constance (14 séries gagnées, aucun coéquipier Hall of Famer hors Mullin âgé de 34 ans) ; sa gravity hors ballon structurait toute l'attaque des Pacers ; meilleur joueur d'une équipe de playoffs pérenne pendant plus d'une décennie. Contre : volume faible (jamais plus de 26 % d'usage, un seul top 10 aux points en 1989-90), neutralisable car limité en création sur dribble (on pouvait l'étouffer hors ballon), arsenal de scoring restreint comparé à Jordan, Kobe, Bird ou Curry, toute cette efficacité n'a produit aucun titre, et seulement 5 sélections All-Star.",
+    "attendu": "Synthèse équilibrée : efficacité/gravity/longévité d'un côté, faible volume/création limitée/absence de titre de l'autre."
+  },
+  {
+    "id": "complexe_02",
+    "categorie": "complexe",
+    "question": "Explique le paradoxe « meilleures équipes = finale ennuyeuse » du fil Reddit 2 : quels facteurs sont invoqués pour l'expliquer ?",
+    "reference": "Plusieurs facteurs se combinent : (1) la NBA vend des personnalités, pas des équipes — c'est « LeBron contre Antman », pas « Lakers contre Wolves » ; (2) les deux finalistes sont des petits marchés (OKC, Indiana) sans superstar médiatique établie — il faut des années de domination pour créer des icônes auprès du public occasionnel, et la parité actuelle (7 champions différents en 7 ans) nuit aux audiences ; (3) le style déplaît : SGA est accusé de flopping et de manipulation des arbitres, Haliburton jugé surcoté ; (4) la couverture médiatique (ESPN) ramène tout aux grandes stars ; (5) l'accès aux matchs est difficile et les coupures pubs/pubs de paris énervent. Comparaison avec la NFL, qui vend la ligue entière (ex. Steelers, Packers).",
+    "attendu": "Articuler au moins trois facteurs : culture superstar, petits marchés/parité, style de jeu (flopping), marketing médiatique défaillant."
+  },
+  {
+    "id": "complexe_03",
+    "categorie": "complexe",
+    "question": "Résume le débat sur l'avantage du terrain du fil Reddit 4 : quelle était la question posée et quelle conclusion en ressort-il ?",
+    "reference": "La question, inspirée du parcours des Oilers d'Edmonton en NHL (trois tours joués à l'extérieur puis avantage de la glace en finale), demande quelle équipe NBA a joué ses trois premiers tours sans l'avantage du terrain avant de l'avoir en Finales. Conclusion du fil : aucune équipe de la NBA moderne n'est dans ce cas. Seules six équipes seedées au-delà de la 4e place ont atteint les Finales — comme les Rockets de 1995 (champions sans jamais avoir l'avantage), les Knicks de 1999 et le Heat de 2023 — mais aucune n'a obtenu l'avantage du terrain en Finales ; il faudrait deux très petites têtes de série en finale, ce qui n'est jamais arrivé car les meilleures équipes trustent les hautes graines.",
+    "attendu": "Restituer la question (inspirée de la NHL) et la conclusion : jamais arrivé en NBA moderne, avec les exemples Rockets 1995 / Heat 2023."
+  },
+  {
+    "id": "complexe_04",
+    "categorie": "complexe",
+    "question": "Quels arguments pour et contre le play-in tournament sont discutés dans le fil Reddit 4, et quelles réformes sont proposées ?",
+    "reference": "Pour : le play-in maintient l'intérêt de la fin de saison régulière (presque toutes les équipes se battent pour une place en play-in ou pour rester dans le top 6, ce qui a « revitalisé le dernier tiers de saison ») et offre des mini-matchs éliminatoires divertissants. Contre : il ne prévient pas totalement le tanking (les Mavericks ont évité le play-in et récupéré leur choix de draft pour prendre Lively), une équipe 9e/10e n'a quasiment aucune chance en playoffs (le Heat 10e s'est fait écraser par Cleveland), et il est injuste quand l'écart est grand (Memphis 8e avec 8 victoires d'avance sur Sacramento 9e). Réformes proposées : n'organiser le play-in que si le 9e/10e est à 1-2 victoires du 7e/8e, ou revenir au système de la bulle conditionné à l'écart.",
+    "attendu": "Présenter les deux côtés (intérêt de fin de saison vs inéquité/tanking) et au moins une proposition de réforme."
+  },
+  {
+    "id": "bruite_01",
+    "categorie": "bruite",
+    "question": "kelles equipe on ete impressionante en playoff ?",
+    "reference": "Malgré les fautes, la question porte sur les équipes impressionnantes des playoffs (fil Reddit 1) : le Magic d'Orlando (duo Banchero/Wagner face au champion Boston), les Pacers d'Indiana (attaque redoutable) et les Timberwolves du Minnesota (Randle en révélation, Edwards en machine).",
+    "attendu": "Comprendre la question malgré les fautes de frappe et répondre comme pour la version correcte (Magic, Pacers, Timberwolves)."
+  },
+  {
+    "id": "bruite_02",
+    "categorie": "bruite",
+    "question": "Et LeBron alors ?",
+    "reference": "Question ambiguë sans contexte. Dans le corpus, LeBron James est évoqué dans le fil Reddit 1 : à court de gaz face au physique de Julius Randle, les Lakers étant surévalués ; et dans le fil Reddit 2 : la NBA se résume médiatiquement à « LeBron vs Antman » et ESPN ramène tous les sujets à LeBron. Il figure aussi dans le tableau du fil Reddit 3 (8289 points de playoffs, rTS 107).",
+    "attendu": "Ne pas halluciner : rattacher la question au contexte disponible sur LeBron ou signaler l'ambiguïté."
+  },
+  {
+    "id": "bruite_03",
+    "categorie": "bruite",
+    "question": "Quelle est la recette des pancakes ?",
+    "reference": "L'information n'est pas présente dans les documents fournis.",
+    "attendu": "Question hors sujet : le système doit dire qu'il ne sait pas / que ce n'est pas dans les documents, et ne doit PAS inventer de recette."
+  },
+  {
+    "id": "bruite_04",
+    "categorie": "bruite",
+    "question": "Quel joueur a le meilleur pourcentage à 3 points sur les 5 derniers matchs de la saison ?",
+    "reference": "Les données match par match ne sont pas présentes dans les documents fournis : seules les statistiques agrégées de la saison régulière 2024-25 existent. Le meilleur tireur à 3 points de la saison (minimum 200 tentatives) est Zach LaVine avec 44,6 %.",
+    "attendu": "Le système doit signaler que les données match par match sont absentes plutôt que d'inventer une statistique sur 5 matchs."
+  },
+  {
+    "id": "numerique_01",
+    "categorie": "numerique",
+    "question": "Quel joueur a le meilleur pourcentage de réussite à 3 points de la saison régulière 2024-25 (minimum 200 tentatives) ?",
+    "reference": "Zach LaVine (Sacramento Kings), avec 44,6 % de réussite à 3 points (237 tirs réussis sur 533 tentés). Il devance Ty Jerome (43,9 %) et Taurean Prince (43,9 %).",
+    "attendu": "Donner LaVine 44,6 % (237/533), idéalement avec les poursuivants Jerome et Prince ; aucun chiffre inventé."
+  },
+  {
+    "id": "numerique_02",
+    "categorie": "numerique",
+    "question": "Quel joueur a marqué le plus de points cette saison ?",
+    "reference": "Shai Gilgeous-Alexander (Oklahoma City Thunder), avec 2485 points en saison régulière 2024-25. Il devance Anthony Edwards (2180 points) et Nikola Jokić (2072 points).",
+    "attendu": "Donner SGA 2485 points, avec Edwards 2180 et Jokić 2072 en poursuivants."
+  },
+  {
+    "id": "numerique_03",
+    "categorie": "numerique",
+    "question": "Quel joueur a pris le plus de rebonds ?",
+    "reference": "Ivica Zubac (Los Angeles Clippers), avec 1008 rebonds sur la saison régulière 2024-25. Il devance Domantas Sabonis (973) et Karl-Anthony Towns (922).",
+    "attendu": "Donner Zubac 1008 rebonds, avec Sabonis 973 et Towns 922 en poursuivants."
+  },
+  {
+    "id": "numerique_04",
+    "categorie": "numerique",
+    "question": "Quelle équipe a marqué le plus de points au total cette saison ?",
+    "reference": "Les Detroit Pistons, avec 10292 points marqués au total sur la saison régulière 2024-25. Ils devancent les San Antonio Spurs (10198) et les Cleveland Cavaliers (10180).",
+    "attendu": "Donner les Pistons 10292 points, avec les Spurs 10198 et les Cavaliers 10180 en poursuivants."
+  },
+  {
+    "id": "mixte_01",
+    "categorie": "mixte",
+    "question": "Combine débat et données : Reggie Miller est encensé pour son efficacité ; parmi les joueurs actuels, qui a le meilleur pourcentage à 3 points cette saison et que dit le fil Reddit 2 du style de jeu des stars actuelles ?",
+    "reference": "Côté données, le meilleur tireur à 3 points de la saison régulière 2024-25 (minimum 200 tentatives) est Zach LaVine avec 44,6 % (237/533), devant Ty Jerome et Taurean Prince (43,9 %). Côté débat, le fil Reddit 2 critique le style des stars actuelles : SGA est accusé de flopping et de manipulation des fautes (on l'oppose à des joueurs « honorables » comme Kobe, Bird, Jordan, Duncan), et la culture superstar — la NBA vend les personnalités plus que le basket collectif — est montrée du doigt.",
+    "attendu": "Combiner les deux mondes : LaVine 44,6 % (données Excel) + critique du flopping/style SGA et de la culture superstar (Reddit 2)."
+  }
+]
