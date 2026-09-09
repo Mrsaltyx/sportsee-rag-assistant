@@ -156,3 +156,56 @@ Obstacles : évaluation longue (le modèle « raisonne » ~25-37 s/question) →
 conçu incrémental (cache des réponses + CSV ligne par ligne) ; ajustements RAGAS :
 `bypass_temperature=True`, timeout 240 s, adaptateur d'embeddings pour la télémétrie,
 `max_tokens=8000` (les prompts faithfulness sont longs).
+
+---
+
+## 2026-09-09 — Étape 2 : base SQL + Tool LangChain + agent (commit `b9828ba`)
+
+- **Schéma SQLite** `data/nba.db` : `teams` (30), `players` (569), `stats` (569 lignes,
+  40 colonnes), `reports` (4 fils Reddit structurés par Pydantic AI), `matches`
+  (créée, vide — aucune donnée match par match fournie : limite assumée), vue
+  `v_team_season`. Documentation : `docs/schema_bdd.md`.
+- **Ingestion validée Pydantic** : 569/569 lignes acceptées. Ajustement documenté :
+  tolérance rebonds élargie à ±10 (les rebonds d'équipe non attribués créent des écarts
+  réels jusqu'à 8 dans la source — ±1 aurait rejeté 22 % de données légitimes).
+- **Correction de la colonne corrompue** « 15:00:00 » → `three_pm` (Excel avait
+  interprété « 3PM » comme une heure).
+- **Tool SQL** (`sql_tool.py`) : NL→SQL few-shot (6-8 exemples), requête validée
+  Pydantic, exécution en connexion **lecture seule**, SELECT seul, LIMIT auto,
+  autocorrection ×1 sur erreur SQL. Contrôles exacts : LaVine 44,6 %, SGA 2485,
+  DET 10 292.
+- **Agent** (`src/agent.py`) : routage prouvé — SQL sur le chiffré, RAG sur le texte,
+  les deux sur le mixte ; repli heuristique par mots-clés si l'agent échoue.
+
+## 2026-09-09 — Étape 3 : seconde évaluation + comparatif (commit `34edd3a`)
+
+- Jeu de test étendu à **22 questions** (4 mixtes ajoutées pour la robustesse
+  texte+chiffres).
+- Évaluation agent complète (22/22, 4 NaN/88 mesures, comptés et publiés).
+- **Résultat** : fidélité 0,57 → 0,77 ; numérique : précision du contexte 0,05 → 1,00.
+  Détails et analyse critique des biais/limites : `results/comparatif_avant_apres.md`.
+- Figures : `reports/figures/comparatif_global.png`, `comparatif_categories.png`,
+  `outils_utilises.png` (preuve du routage réel de l'agent).
+
+## 2026-09-09 — Section facultative : PlotTool (commit `d84b2c5`)
+
+- `plot_tool.py` : demande validée Pydantic (`PlotRequest`), matplotlib Agg, sortie
+  PNG + Base64. Démo CLI : 3 types (barres/courbe/camembert).
+- Intégré à l'agent avec exemple few-shot. **Deux bugs débusqués et corrigés** :
+  (1) les accolades des exemples JSON étaient interprétées comme variables de template
+  LangChain → échappement `{{ }}` (préfixe agent ET description d'outil) ;
+  (2) nom de paramètre du wrapper d'outil aligné sur la signature LangChain.
+- Test de bout en bout : « Trace en barres le total de points des 3 meilleurs scoreurs »
+  → SQL → graphique PNG + commentaire (`reports/figures/plots/plot_barres_bb7ab3758f.png`).
+- Comparaison OCR documentée avec chiffres réels (`tests/compare_ocr.py`) : EasyOCR
+  extrait plus de volume brut mais plus de lignes de bruit (12-20 % vs 11-17 %) ;
+  l'OCR vision conserve la structure et l'orthographe — avantage confirmé en aval par
+  la fidélité des réponses.
+
+## Bilan de la mission
+
+Toutes les consignes sont couvertes : audit, pipeline validé Pydantic/Pydantic AI,
+Logfire, RAGAS baseline, SQL + Tool few-shot, agent, seconde évaluation, comparatif
+avec figures, analyse critique, PlotTool, rapport et README. Leçon principale de data
+scientist : **séparer les canaux texte et chiffres** était la clé — un LLM ne doit pas
+« lire » un tableau statistique, il doit l'interroger.
