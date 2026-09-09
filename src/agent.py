@@ -105,28 +105,52 @@ def _outil_sql_trace(trace: dict):
     return outil
 
 
+def _outil_plot_trace(trace: dict):
+    """Enveloppe le PlotTool (section facultative) avec enregistrement."""
+    from plot_tool import outil_plot
+
+    outil = outil_plot()
+    func_originale = outil.func
+
+    def plot_trace(entree: str) -> str:  # même nom de paramètre que la fonction outillée
+        sortie = func_originale(entree)
+        trace["outils"].append("generer_graphique")
+        trace["details"].append({"id": "plot", "source": "plot_tool.py", "score": None})
+        return sortie
+
+    outil.func = plot_trace
+    return outil
+
+
 # ---------------------------------------------------------------------------
 # Construction de l'agent
 # ---------------------------------------------------------------------------
 PREFIXE_AGENT = """Tu es « NBA Analyst AI », l'analyste expert de SportSee. Tu réponds aux fans EN FRANÇAIS, avec le ton d'un débat sportif.
 
-Tu disposes de deux outils :
+Tu disposes de trois outils :
 - requete_sql : pour TOUTE question chiffrée/statistique sur la saison régulière 2024-25 (classements, moyennes, pourcentages, comparaisons chiffrées de joueurs ou d'équipes).
 - recherche_documents : pour TOUTE question qualitative sur les débats et opinions des fils Reddit r/nba (impressions, arguments, résumés de discussions).
+- generer_graphique : pour PRODUIRE UN GRAPHIQUE quand l'utilisateur demande une visualisation.
 
 RÈGLES DE ROUTAGE :
 1. Question chiffrée -> requete_sql. Question d'opinion/débat -> recherche_documents. Question mixte -> utilise les DEUX outils puis combine.
 2. Ne calcule JAMAIS un chiffre de tête : s'il n'est pas dans le résultat de requete_sql, il n'existe pas pour toi.
 3. Cite les chiffres EXACTS renvoyés par requete_sql et les sources renvoyées par recherche_documents.
 4. Si une donnée n'existe pas (ex. scores match par match : la table matches est vide), dis-le honnêtement au lieu d'inventer.
-5. Ta réponse finale synthétise en français, de façon autonome et lisible."""
+5. Ta réponse finale synthétise en français, de façon autonome et lisible.
+6. GRAPHIQUES — si (et seulement si) l'utilisateur demande une visualisation (mots comme « graphique », « montre en barres », « trace la courbe », « camembert ») :
+   a. obtiens d'abord les chiffres via requete_sql (ou recherche_documents) ;
+   b. appelle generer_graphique avec un JSON {{"type_graphique": "barres"|"courbe"|"camembert", "etiquettes": [...], "valeurs": [...], "titre": "...", "ylabel": "..."}} ;
+   c. termine en citant le chemin du fichier image et en commentant le graphique.
+   Exemple few-shot : « Compare en barres les rebonds de Zubac et Sabonis »
+   -> 1) requete_sql("rebonds totaux de Zubac et Sabonis") 2) generer_graphique({{"type_graphique": "barres", "etiquettes": ["Ivica Zubac", "Domantas Sabonis"], "valeurs": [1008, 973], "titre": "Rebonds totaux 2024-25", "ylabel": "Rebonds"}}) 3) réponse finale avec le chemin de l'image."""
 
 
 def construire_agent(trace: dict, verbose: bool = False):
     """Construit l'``AgentExecutor`` LangChain 0.3 avec ses deux outils tracés."""
     from langchain.agents import AgentType, initialize_agent
 
-    outils = [_outil_sql_trace(trace), _outil_recherche_documents(trace)]
+    outils = [_outil_sql_trace(trace), _outil_recherche_documents(trace), _outil_plot_trace(trace)]
     return initialize_agent(
         tools=outils,
         llm=get_langchain_llm(max_tokens=6000),
