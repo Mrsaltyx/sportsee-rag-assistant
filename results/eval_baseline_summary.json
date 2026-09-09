@@ -1,7 +1,7 @@
 {
   "store": "baseline",
   "tag": "baseline",
-  "date": "2026-09-09T12:46:48+00:00",
+  "date": "2026-09-09T13:45:27+00:00",
   "metriques": [
     "faithfulness",
     "answer_relevancy",
@@ -9,20 +9,20 @@
     "context_recall"
   ],
   "global": {
-    "nb_questions": 18,
+    "nb_questions": 22,
     "scores_moyens": {
-      "faithfulness": 0.5611,
-      "answer_relevancy": 0.4688,
-      "context_precision": 0.3889,
-      "context_recall": 0.2361
+      "faithfulness": 0.5691,
+      "answer_relevancy": 0.4083,
+      "context_precision": 0.3182,
+      "context_recall": 0.1932
     },
     "nb_nan": {
-      "faithfulness": 0,
+      "faithfulness": 1,
       "answer_relevancy": 0,
       "context_precision": 0,
       "context_recall": 0
     },
-    "latence_ms_moyenne": 28993.3
+    "latence_ms_moyenne": 29535.6
   },
   "par_categorie": {
     "bruite": {
@@ -58,20 +58,20 @@
       "latence_ms_moyenne": 37244.8
     },
     "mixte": {
-      "nb_questions": 1,
+      "nb_questions": 5,
       "scores_moyens": {
-        "faithfulness": 0.2381,
-        "answer_relevancy": 0.0,
+        "faithfulness": 0.5225,
+        "answer_relevancy": 0.1088,
         "context_precision": 0.0,
         "context_recall": 0.0
       },
       "nb_nan": {
-        "faithfulness": 0,
+        "faithfulness": 1,
         "answer_relevancy": 0,
         "context_precision": 0,
         "context_recall": 0
       },
-      "latence_ms_moyenne": 27385.0
+      "latence_ms_moyenne": 31057.8
     },
     "numerique": {
       "nb_questions": 4,

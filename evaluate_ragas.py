@@ -83,8 +83,11 @@ DOSSIER_RESULTATS = RACINE_PROJET / "results"
 # Les 4 métriques évaluées, dans l'ordre d'affichage du rapport.
 NOMS_METRIQUES = ["faithfulness", "answer_relevancy", "context_precision", "context_recall"]
 
-# Colonnes du CSV détaillé (1 ligne par question).
-COLONNES_CSV = ["id", "categorie", "question", *NOMS_METRIQUES, "latence_ms", "erreur"]
+# Colonnes du CSV détaillé (1 ligne par question). La colonne « outils »
+# (Étape 3) liste les outils réellement appelés par l'agent ; les CSV
+# produits AVANT son ajout n'ont pas cette colonne : à la lecture, DictWriter
+# remplit alors les cellules manquantes avec "" (rétrocompatibilité).
+COLONNES_CSV = ["id", "categorie", "question", *NOMS_METRIQUES, "latence_ms", "outils", "erreur"]
 
 
 # ---------------------------------------------------------------------------
@@ -141,12 +144,13 @@ def obtenir_reponses(questions: list[dict], mode: str, tag: str) -> dict[str, di
     """Renvoie {id: {question, answer, contexts, latence_ms}} pour chaque question.
 
     POURQUOI isoler cette fonction : c'est LE point d'extension du script.
-    À l'Étape 2/3, un ``mode == "agent"`` (agent IA analyste) s'ajoutera ici
-    en une dizaine de lignes, sans toucher ni à la CLI ni à la phase RAGAS :
-    il suffira de produire le même contrat de sortie {answer, contexts, …}.
+    L'Étape 3 y ajoute le ``mode == "agent"`` (agent IA analyste RAG + SQL)
+    sans toucher ni à la CLI ni à la phase RAGAS : il produit le même
+    contrat de sortie {answer, contexts, …}, augmenté de ``outils_utilises``.
 
-    Modes actuels : ``"baseline"`` et ``"main"`` — les deux passent par
-    ``src.rag_chain.repondre()`` avec le store FAISS correspondant.
+    Modes actuels : ``"baseline"`` et ``"main"`` passent par
+    ``src.rag_chain.repondre()`` avec le store FAISS correspondant ;
+    ``"agent"`` passe par ``src.agent.repondre_agent()`` (routage RAG + SQL).
 
     Robustesse :
     - cache incrémental : chaque réponse est sauvegardée dès sa réception,
@@ -156,12 +160,18 @@ def obtenir_reponses(questions: list[dict], mode: str, tag: str) -> dict[str, di
       consignée dans la réponse (``answer="ERREUR: …"``, contexts vides) et
       l'évaluation RAGAS notera cette ligne NaN.
     """
-    if mode not in ("baseline", "main"):
+    if mode not in ("baseline", "main", "agent"):
         raise ValueError(
-            f"Mode de génération inconnu : {mode!r}. Modes disponibles : 'baseline', 'main'."
+            f"Mode de génération inconnu : {mode!r}. Modes disponibles : 'baseline', 'main', 'agent'."
         )
 
-    from src.rag_chain import repondre  # import différé : inutile en mode --reuse-reponses
+    # Imports différés : inutiles en mode --reuse-reponses, et l'import de
+    # l'agent (LangChain + outils SQL) est lourd — on ne le paie qu'en mode
+    # « agent ».
+    if mode == "agent":
+        from src.agent import repondre_agent
+    else:
+        from src.rag_chain import repondre
 
     cache = charger_cache_reponses(tag)
     nb_fait = 0
@@ -170,13 +180,20 @@ def obtenir_reponses(questions: list[dict], mode: str, tag: str) -> dict[str, di
             continue  # déjà généré : on ne paie pas deux fois le même appel LLM
         logger.info("Génération [%s] (%s) : %s", q["id"], q["categorie"], q["question"])
         try:
-            resultat = repondre(q["question"], nom_store=mode)
+            if mode == "agent":
+                resultat = repondre_agent(q["question"])
+            else:
+                resultat = repondre(q["question"], nom_store=mode)
             entree = {
                 "id": q["id"],
                 "question": q["question"],
                 "answer": resultat["answer"],
                 "contexts": resultat["contexts"],
                 "latence_ms": resultat["latence_ms"],
+                # Preuve du routage (mode agent ; vide en baseline/main) :
+                # utilisée pour la colonne « outils » du CSV et le graphique
+                # d'usage des outils de l'Étape 3.
+                "outils_utilises": resultat.get("outils_utilises", []),
                 "erreur": "",
             }
         except Exception as exc:  # jamais de crash sur UNE question
@@ -187,6 +204,7 @@ def obtenir_reponses(questions: list[dict], mode: str, tag: str) -> dict[str, di
                 "answer": f"ERREUR: {exc}",
                 "contexts": [],
                 "latence_ms": None,
+                "outils_utilises": [],
                 "erreur": str(exc),
             }
         cache[q["id"]] = entree
@@ -383,6 +401,7 @@ def evaluer_reponses(
                     for m in NOMS_METRIQUES
                 },
                 "latence_ms": "" if rep.get("latence_ms") is None else f"{rep['latence_ms']:.0f}",
+                "outils": ", ".join(rep.get("outils_utilises") or []),
                 "erreur": erreur,
             }
             _ecrire_csv(tag, [deja_fait[q2["id"]] for q2 in questions if q2["id"] in deja_fait])
@@ -483,9 +502,12 @@ def analyser_arguments() -> argparse.Namespace:
     )
     p.add_argument(
         "--store",
-        choices=["baseline", "main"],
+        choices=["baseline", "main", "agent"],
         default="baseline",
-        help="Store FAISS interrogé : « baseline » (prototype d'origine) ou « main » (pipeline amélioré).",
+        help=(
+            "Pipeline interrogé : « baseline » (prototype d'origine), « main » "
+            "(RAG amélioré) ou « agent » (analyste RAG + SQL, Étape 3)."
+        ),
     )
     p.add_argument(
         "--tag",

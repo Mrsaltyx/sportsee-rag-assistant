@@ -124,5 +124,33 @@
     "question": "Combine débat et données : Reggie Miller est encensé pour son efficacité ; parmi les joueurs actuels, qui a le meilleur pourcentage à 3 points cette saison et que dit le fil Reddit 2 du style de jeu des stars actuelles ?",
     "reference": "Côté données, le meilleur tireur à 3 points de la saison régulière 2024-25 (minimum 200 tentatives) est Zach LaVine avec 44,6 % (237/533), devant Ty Jerome et Taurean Prince (43,9 %). Côté débat, le fil Reddit 2 critique le style des stars actuelles : SGA est accusé de flopping et de manipulation des fautes (on l'oppose à des joueurs « honorables » comme Kobe, Bird, Jordan, Duncan), et la culture superstar — la NBA vend les personnalités plus que le basket collectif — est montrée du doigt.",
     "attendu": "Combiner les deux mondes : LaVine 44,6 % (données Excel) + critique du flopping/style SGA et de la culture superstar (Reddit 2)."
+  },
+  {
+    "id": "mixte_02",
+    "categorie": "mixte",
+    "question": "Le fil Reddit 3 encense l'efficacité de Reggie Miller. Quel joueur actuel a le meilleur pourcentage à 3 points cette saison, et le débat Reddit reproche-t-il quelque chose au style des stars actuelles ?",
+    "reference": "Côté données, le meilleur tireur à 3 points de la saison régulière 2024-25 (minimum 200 tentatives) est Zach LaVine (Sacramento Kings) avec 44,6 % (237 réussis sur 533 tentés), devant Ty Jerome et Taurean Prince (43,9 %). Côté débat, le fil Reddit 2 reproche aux stars actuelles le flopping et la chasse aux fautes — SGA en est le symbole, opposé à des joueurs « honorables » comme Kobe, Bird, Jordan ou Duncan — ainsi que la culture superstar : la NBA vend des personnalités plus que le basket collectif.",
+    "attendu": "Donner LaVine 44,6 % (données chiffrées) ET restituer le grief Reddit : flopping/manipulation des fautes et culture superstar (Reddit 2)."
+  },
+  {
+    "id": "mixte_03",
+    "categorie": "mixte",
+    "question": "Quelles équipes ont impressionné les fans dans le fil Reddit 1, et combien de points le meilleur scoreur de la saison a-t-il marqués ?",
+    "reference": "Les fans (fil Reddit 1) citent le Magic d'Orlando (le duo Banchero/Wagner a mené le champion Boston au bord de l'élimination), les Pacers d'Indiana (attaque capable de battre tout le monde, Siakam sous-coté, Haliburton en meneur, crédit à Carlisle) et les Timberwolves du Minnesota (Randle en révélation, Edwards). Côté données, le meilleur scoreur de la saison régulière 2024-25 est Shai Gilgeous-Alexander avec 2485 points, devant Anthony Edwards (2180) et Nikola Jokić (2072).",
+    "attendu": "Combiner les équipes impressionnantes (Magic, Pacers, Timberwolves) ET le chiffre exact : SGA 2485 points."
+  },
+  {
+    "id": "mixte_04",
+    "categorie": "mixte",
+    "question": "Le débat sur l'avantage du terrain (Reddit 4) conclut qu'aucune équipe moderne n'a joué ses 3 premiers tours à l'extérieur avant d'avoir l'avantage du terrain en Finales : quelle équipe a pourtant marqué le plus de points en saison régulière ?",
+    "reference": "Le fil Reddit 4 conclut qu'aucune équipe de la NBA moderne n'a disputé ses trois premiers tours de playoffs sans l'avantage du terrain avant de l'obtenir en Finales : seules six équipes seedées au-delà de la 4e place ont atteint les Finales (Rockets 1995 champions sans jamais avoir l'avantage, Knicks 1999, Heat 2023), mais aucune n'a eu l'avantage du terrain en Finales. Côté données, l'équipe qui a marqué le plus de points en saison régulière 2024-25 est Detroit (Pistons) avec 10292 points au total, devant les San Antonio Spurs (10198) et les Cleveland Cavaliers (10180).",
+    "attendu": "Restituer la conclusion du fil Reddit 4 (jamais arrivé en NBA moderne) ET donner les Pistons, 10292 points."
+  },
+  {
+    "id": "mixte_05",
+    "categorie": "mixte",
+    "question": "Qui domine les rebonds cette saison et que disent les fans du parcours des Pacers dans les fils Reddit ?",
+    "reference": "Ivica Zubac (Los Angeles Clippers) domine les rebonds avec 1008 prises en saison régulière 2024-25, devant Domantas Sabonis (973) et Karl-Anthony Towns (922). Côté fans, les Pacers sont cités parmi les équipes impressionnantes du fil Reddit 1 (attaque capable de battre tout le monde, Siakam sous-coté, Haliburton meneur, crédit au coach Carlisle) et le fil Reddit 2 salue leur basket spectaculaire et leur « énergie de protagoniste » tout au long des playoffs, malgré un petit marché que les médias délaissent.",
+    "attendu": "Donner Zubac 1008 rebonds (données chiffrées) ET l'opinion des fans sur les Pacers (attaque spectaculaire, énergie de protagoniste, petit marché ignoré des médias)."
   }
 ]
