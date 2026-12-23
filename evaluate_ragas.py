@@ -257,7 +257,9 @@ def _fabriquer_evaluateur():
     # max_tokens=8000 (et non 4000) : le modèle « raisonne » avant de rédiger
     # et les prompts de vérification RAGAS (faithfulness) sont longs — avec
     # 4000, la génération s'interrompait parfois (LLMDidNotFinish -> NaN).
-    llm = LangchainLLMWrapper(get_langchain_llm(max_tokens=8000), bypass_temperature=True)
+    # bypass_n=True : la passerelle rejette tout paramètre « n » explicite
+    # (HTTP 400 « invalid n ») ; sans ça, le wrapper RAGAS positionne n=n.
+    llm = LangchainLLMWrapper(get_langchain_llm(max_tokens=8000), bypass_temperature=True, bypass_n=True)
     embeddings = LangchainEmbeddingsWrapper(
         _EmbeddingsPourRagas(FastEmbedEmbeddings(model_name=settings.embedding_model))
     )

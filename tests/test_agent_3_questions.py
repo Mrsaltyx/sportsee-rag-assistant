@@ -7,8 +7,19 @@ on peut donc relancer le script après un timeout sans rien reperdre.
 """
 import json
 import logging
+import os
 import sys
 from pathlib import Path
+
+import pytest
+
+pytestmark = pytest.mark.llm
+
+if os.getenv("RUN_LLM_TESTS") != "1":
+    pytest.skip(
+        "Script manuel LLM : définir RUN_LLM_TESTS=1 avec les données et la passerelle configurées.",
+        allow_module_level=True,
+    )
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 

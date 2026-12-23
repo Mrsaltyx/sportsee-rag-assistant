@@ -1,21 +1,36 @@
-# Secrets
+# Secrets locaux
 .env
+.env.*
+!.env.example
 
-# Environnement virtuel
+# Environnements Python
 .venv/
 venv/
 
-# Python
+# Python et outils de qualité
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
 
-# Artefacts générés (reproductibles via les scripts)
-data/vector_db/
-data/processed/ocr_cache/
-data/nba.db
-logs/*.log
-reports/figures/*.png
+# Données sources et artefacts régénérables
+# Les résultats d'évaluation figés dans results/ restent versionnés.
+data/
+logs/
+
+# Artefacts temporaires et builds
+build/
+dist/
+*.egg-info/
+*.tmp
+*.temp
+*.bak
+*.log
 
 # OS / IDE
 .DS_Store

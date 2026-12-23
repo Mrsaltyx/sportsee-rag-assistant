@@ -1,5 +1,7 @@
 # Rapport comparatif avant / après — Évaluation RAGAS du RAG SportSee
 
+> Analyse initiale du 9 septembre 2026. Le [rapport consolidé du 28 octobre](../docs/rapport_evaluation_rag.pdf) précise notamment le recouvrement entre questions et few-shots, les paires complètes et le contre-exemple d’abstention `bruite_03`.
+
 > **En une phrase** : l'enrichissement (corpus propre + Tool SQL + validation Pydantic)
 > fait passer la fidélité moyenne de **0,57 à 0,77** et la pertinence de **0,41 à 0,63**,
 > avec un gain spectaculaire sur les questions chiffrées (précision du contexte

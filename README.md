@@ -1,154 +1,175 @@
-# 🏀 SportSee — Assistant RAG NBA : évaluation et enrichissement
+# SportSee RAG Assistant — évaluer un LLM avant de l’améliorer
 
-> **Pour qui découvre ce projet** : un club de basket pose des questions à un assistant
-> IA, par exemple « Quel joueur a le meilleur pourcentage à 3 points cette saison ? ».
-> Le prototype existant répondait mal aux questions chiffrées. Ce projet **mesure**
-> objectivement les performances du prototype (framework RAGAS), **corrige** le problème
-> (les chiffres partent dans une vraie base de données interrogée en SQL, le texte reste
-> en recherche documentaire) et **re-mesure** pour prouver le progrès.
+SportSee veut répondre aux questions des analystes NBA sur des débats Reddit et des statistiques de saison. Le prototype mélangeait texte et chiffres dans un même index vectoriel ; ce projet mesure ses échecs avec RAGAS, sépare recherche documentaire et calcul SQL, puis compare les deux configurations sur les mêmes 22 questions.
 
-**Résultat en une image** (22 questions métier, scores RAGAS de 0 à 1) :
+![Comparaison des moyennes RAGAS](reports/figures/comparatif_global.png)
 
-| | Fidélité | Pertinence | Précision ctx | Rappel ctx |
-|---|---|---|---|---|
-| Prototype (avant) | 0,57 | 0,41 | 0,32 | 0,19 |
-| Agent enrichi (après) | **0,77** | **0,63** | **0,48** | **0,39** |
+## Résultats mesurés
 
-Le rapport complet : [`reports/rapport_evaluation_rag.md`](reports/rapport_evaluation_rag.md).
+Évaluation sur **22 questions de développement**, réparties en 5 catégories : simples (5), complexes (4), bruitées (4), numériques (4) et mixtes (5). Les scores RAGAS vont de 0 à 1 et sont calculés par un LLM-juge. Les moyennes ci-dessous excluent les valeurs non calculables (NaN) et proviennent directement de [`eval_baseline.csv`](results/eval_baseline.csv) et [`eval_agent.csv`](results/eval_agent.csv).
 
----
+| Métrique RAGAS | Prototype reconstruit | Agent RAG + SQL | Écart |
+|---|---:|---:|---:|
+| Fidélité (`faithfulness`) | 0,5691 | **0,7720** | +0,2029 |
+| Pertinence (`answer_relevancy`) | 0,4083 | **0,6319** | +0,2236 |
+| Précision du contexte | 0,3182 | **0,4806** | +0,1624 |
+| Rappel du contexte | 0,1932 | **0,3864** | +0,1932 |
+| Latence moyenne / question | 29,54 s | 65,99 s | +36,45 s |
 
-## 1. Glossaire minute (pour les novices)
+Sur les **4 questions numériques**, la fidélité passe de **0,2784 à 0,7908**, la précision du contexte de **0,0500 à 1,0000** et le rappel de **0,0000 à 0,7500**. Exemple vérifié : Zach LaVine, **44,6 %** à 3 points (**237/533**, minimum 200 tentatives), calculé par SQLite plutôt que récité par le LLM.
 
-- **RAG** : le LLM « lit » d'abord des extraits de documents pertinents, puis répond en
-  s'appuyant dessus (au lieu de répondre de mémoire).
-- **Embedding / FAISS** : chaque morceau de texte est traduit en coordonnées
-  numériques ; FAISS retrouve en un clin d'œil les morceaux les plus proches de la
-  question.
-- **RAGAS** : un « correcteur automatique » qui note les réponses du RAG sur 4 critères
-  (fidélité, pertinence, précision et rappel du contexte).
-- **Pydantic** : un contrôleur qualité — il vérifie que chaque donnée a le bon format
-  avant de l'utiliser (et dit clairement ce qui cloche sinon).
-- **Tool / agent** : l'agent est un aiguilleur ; un *Tool* est un outil qu'il peut
-  appeler (ici : interroger la base SQL, chercher dans Reddit, tracer un graphique).
-- **Logfire** : la « boîte noire » du système — elle enregistre pas à pas ce qui s'est
-  passé à l'intérieur de la chaîne.
+La fidélité compte 21 scores valides côté baseline et 18 côté agent, soit respectivement **1/88** et **4/88** mesures NaN. Sur les **17 paires de fidélité complètes**, les moyennes sont 0,5685 et 0,7635, avec un gain apparié de **+0,1950**. Ces résultats sont descriptifs : ils ne constituent pas une mesure de généralisation.
 
-## 2. Ce que contient ce dépôt
+Le [rapport consolidé PDF](docs/rapport_evaluation_rag.pdf) détaille le protocole, les effectifs valides et les biais. Les réponses, scores et graphiques figés sont inclus dans `results/` et `reports/`.
 
+## Ce que l’évaluation a appris
+
+- **Un embedding ne fait pas d’arithmétique.** Le passage des statistiques Excel vers un outil SQL en lecture seule supprime la principale source d’erreur sur les chiffres.
+- **Les métriques de contexte sont moins adaptées à un agent.** Un tableau SQL n’est pas un document classé comme un chunk FAISS ; fidélité et exactitude métier doivent donc être lues ensemble.
+- **Pertinence ne signifie pas abstention.** Sur `bruite_03`, l’agent invente une recette de pancakes sans appeler d’outil tout en obtenant une pertinence de 0,8413. Un test fonctionnel d’abstention est indispensable.
+- **Le protocole reste perfectible.** Deux questions numériques recouvrent exactement ou presque des few-shots SQL, la baseline change d’infrastructure et plusieurs composants évoluent simultanément. Un held-out indépendant et des ablations sont les prochaines validations nécessaires.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Q[Question en français] --> A[Agent LangChain<br/>routage et synthèse]
+    A -->|chiffres| SQL[Tool NL vers SQL<br/>SELECT seul + LIMIT]
+    A -->|opinions et débats| RAG[Chaîne RAG<br/>top-k = 5]
+    A -->|visualisation| PLOT[PlotTool<br/>PNG + Base64]
+    SQL --> DB[(SQLite<br/>569 joueurs, 30 équipes)]
+    RAG --> FAISS[(FAISS<br/>89 chunks Reddit)]
+    PDF[4 PDF Reddit<br/>84 pages image] --> OCR[OCR par vision<br/>cache page par page]
+    OCR --> CHUNK[Nettoyage + chunking<br/>validation Pydantic]
+    CHUNK --> FAISS
+    XLSX[Excel NBA] --> VALID[Validation Pydantic]
+    VALID --> DB
+    SQL --> REP[Réponse française sourcée]
+    RAG --> REP
+    PLOT --> REP
+    A -. traces .-> LOG[Logfire local ou cloud]
 ```
-├── README.md                     ← vous êtes ici
-├── indexer.py                    # construit les corpus et les index FAISS
-├── evaluate_ragas.py             # évaluation RAGAS (baseline / agent)
-├── load_excel_to_db.py           # Excel -> base SQLite, validé Pydantic
-├── sql_tool.py                   # Tool LangChain : question -> SQL -> résultat
-├── plot_tool.py                  # Tool LangChain : données -> graphique (PNG/base64)
+
+### Organisation du code
+
+```text
+sportsee-rag-assistant/
 ├── src/
-│   ├── config.py                 # configuration unique (pydantic-settings)
-│   ├── llm.py                    # accès LLM robuste (passerelle, retries)
-│   ├── schemas.py                # modèles Pydantic (contrats de données)
-│   ├── data_pipeline.py          # OCR vision, nettoyage, chunking, métadonnées
-│   ├── vector_store.py           # index FAISS + recherche cosinus
-│   ├── rag_chain.py              # chaîne RAG tracée Logfire (sortie structurée)
-│   └── agent.py                  # agent : routage SQL / RAG / graphique
-├── data/
-│   ├── inputs/                   # 4 PDF Reddit + Excel NBA (sources)
-│   ├── processed/                # corpus JSON, cache OCR, métadonnées
-│   ├── vector_db/                # index FAISS (généré)
-│   └── nba.db                    # base SQLite (générée)
-├── tests/
-│   ├── test_dataset.json         # 22 questions métier catégorisées + références
-│   ├── smoke_test.py             # validation de l'infrastructure
-│   └── compare_ocr.py            # comparatif EasyOCR vs OCR vision
-├── docs/
-│   ├── journal.md                # journal de bord chronologique du projet
-│   ├── 00_audit_prototype.md     # audit du code fourni
-│   └── schema_bdd.md             # documentation de la base SQL
-├── results/                      # réponses, scores RAGAS (CSV/JSON), comparatif
-└── reports/
-    ├── rapport_evaluation_rag.md # LE rapport de la mission
-    └── figures/                  # graphiques du comparatif + exemples PlotTool
+│   ├── config.py             # configuration typée et chemins
+│   ├── llm.py                # client OpenAI-compatible, retries
+│   ├── vector_store.py       # retrieval FAISS et embeddings locaux
+│   ├── rag_chain.py          # chaîne RAG et traçage Logfire
+│   ├── data_pipeline.py      # OCR, nettoyage, chunks et métadonnées
+│   ├── schemas.py            # contrats Pydantic
+│   └── agent.py              # interface CLI et routage des outils
+├── indexer.py                # construction des corpus et index
+├── load_excel_to_db.py       # ingestion Excel vers SQLite
+├── sql_tool.py               # génération et exécution SQL sécurisée
+├── evaluate_ragas.py         # évaluation LLM-juge et agrégations
+├── make_comparatif.py        # régénération hors ligne des tableaux/figures
+├── tests/                    # tests offline + scripts manuels LLM/OCR
+├── results/                  # réponses et scores figés des 22 questions
+├── reports/                  # rapport Markdown et figures
+└── docs/                     # audit, schéma SQL et rapport PDF consolidé
 ```
 
-## 3. Installation (pas à pas)
+### Justification de la stack
 
-Prérequis : Python 3.12+, Git.
+| Choix | Raison |
+|---|---|
+| Python + LangChain | Écosystème adapté au prototypage RAG, aux outils agentiques et à RAGAS. |
+| FAISS + fastembed | Retrieval local, embeddings multilingues FR/EN, aucune API d’embeddings. |
+| SQLite + Pydantic | Calculs exacts et requêtes vérifiables ; validation des 569 lignes avant ingestion. |
+| RAGAS avec LLM-juge | Comparaison structurée de fidélité, pertinence, précision et rappel, complétée par une critique du protocole. |
+| Logfire | Traçage des étapes de retrieval, des outils et de la génération, en local par défaut. |
+| OCR par modèle de vision | Les 84 pages sont des images sans couche texte ; la structure des discussions est mieux conservée qu’avec EasyOCR. |
+
+## Démarrage rapide
+
+Prérequis : **Python 3.12+**, Git et une API compatible OpenAI pour l’OCR et l’agent.
 
 ```bash
-# 1. Créer et activer l'environnement virtuel
 python -m venv .venv
-# Windows :      .venv\Scripts\activate
-# macOS/Linux :  source .venv/bin/activate
+# Windows Git Bash
+source .venv/Scripts/activate
+# macOS/Linux : source .venv/bin/activate
 
-# 2. Installer les dépendances (versions figées = mêmes résultats)
 pip install -r requirements.txt
-
-# 3. Configurer l'accès au LLM
 cp .env.example .env
-#   puis éditer .env : LLM_BASE_URL, LLM_API_KEY, CHAT_MODEL
-#   (toute API compatible OpenAI convient : Mistral, OpenAI, passerelle interne…)
-#   ⚠️ la passerelle utilisée ici n'accepte que temperature=1 — le code le gère.
+# Renseigner LLM_BASE_URL, LLM_API_KEY et CHAT_MODEL dans .env.
 ```
 
-> Sans `LOGFIRE_TOKEN`, Logfire trace en local (console). Avec un token gratuit
-> (logfire.pydantic.dev), les mêmes traces deviennent un dashboard web temps réel.
-
-## 4. Utilisation (dans l'ordre)
+Les sources volumineuses ne sont pas versionnées. Placer les quatre fichiers `Reddit 1.pdf` à `Reddit 4.pdf` et `regular NBA.xlsx` dans `data/inputs/`, puis exécuter :
 
 ```bash
-# 1. Construire la base SQL (569 joueurs validés Pydantic)
+# OCR + nettoyage + index FAISS principal
+python indexer.py --corpus main
+
+# Métadonnées des fils Reddit, requises par l’ingestion SQL
+python -m src.data_pipeline --corpus meta
+
+# Base SQLite validée
 python load_excel_to_db.py
 
-# 2. Préparer le corpus documentaire (OCR vision mis en cache page par page)
-#    puis les index vectoriels « main » (propre) et « baseline » (prototype)
-python indexer.py --corpus all
-
-# 3. Tester le Tool SQL seul
-python sql_tool.py "Quel joueur a le meilleur pourcentage à 3 points (min 200 tentatives) ?"
-
-# 4. Discuter avec l'agent complet (SQL + RAG + graphiques)
+# Interface en ligne de commande
+python -m src.agent "Quel joueur a le meilleur pourcentage à 3 points (min 200 tentatives) ?"
 python -m src.agent "Compare en barres les rebonds des 3 meilleurs rebondeurs."
+```
 
-# 5. Reproduire l'évaluation (incrémentale : se relance sans rien perdre)
-python evaluate_ragas.py --store baseline     # évalue le prototype
-python evaluate_ragas.py --store agent        # évalue l'agent enrichi
+Le `.env` est ignoré par Git. Sans `LOGFIRE_TOKEN`, les traces restent locales. La passerelle utilisée pendant la mission impose `temperature=1`, ce que le client centralise dans `src/llm.py`.
 
-# 6. Régénérer les figures du comparatif
+## Tests et CI
+
+La suite offline ne fait **aucun appel réseau** et ne requiert ni PDF, ni Excel, ni clé API. Elle contrôle le jeu de test, les agrégations RAGAS des CSV figés, les contrats Pydantic et les garde-fous SQL.
+
+```bash
+pip install -r requirements-ci.txt
+pytest -q
+ruff check . --select F
+```
+
+Le workflow [GitHub Actions](.github/workflows/ci.yml) exécute ces deux commandes sous Python 3.12. Les scripts `smoke_test.py`, `vision_ocr_poc.py` et `test_agent_3_questions.py` restent des validations manuelles avec LLM. Pour ce dernier :
+
+```bash
+RUN_LLM_TESTS=1 python tests/test_agent_3_questions.py
+```
+
+## Rejouer ou consulter l’évaluation
+
+Les résultats figés permettent de régénérer les tableaux et figures sans appel LLM :
+
+```bash
 python make_comparatif.py
 ```
 
-## 5. Méthodologie en 5 points
+Une nouvelle évaluation consomme des appels LLM et peut produire des scores différents (`temperature=1`) :
 
-1. **Audit** du prototype (code, données, défauts) → `docs/00_audit_prototype.md`.
-2. **Baseline mesurée** : reproduction fidèle du prototype évaluée par RAGAS sur 22
-   questions métier catégorisées (simples / complexes / bruitées / numériques / mixtes).
-3. **Séparation des canaux** : le texte (Reddit, OCR par vision LLM) reste en recherche
-   vectorielle ; les chiffres (Excel) partent en SQLite avec validation Pydantic, et un
-   Tool SQL les interroge en langage naturel (exemples few-shot).
-4. **Observabilité** : Logfire trace chaque appel (récupération, outil, génération).
-5. **Re-mesure** : même protocole sur l'agent enrichi → comparatif chiffré, figures et
-   analyse critique (`results/comparatif_avant_apres.md`).
+```bash
+python evaluate_ragas.py --store baseline
+python evaluate_ragas.py --store agent
+```
 
-## 6. Choix techniques notables (et pourquoi)
+La régénération incrémentale réutilise `results/reponses_<tag>.json` et les lignes déjà présentes dans les CSV. L’option `--limit N` permet un essai réduit.
 
-| Choix | Pourquoi |
-|---|---|
-| OCR par **modèle de vision** plutôt qu'EasyOCR | PDF sans couche texte ; transcription plus propre et structurée (mesure : `tests/compare_ocr.py`) |
-| Embeddings **locaux** multilingues (fastembed) | Aucune clé d'API d'embeddings ; questions FR sur documents EN ; reproductible hors-ligne |
-| **temperature=1** partout | Contrainte de la passerelle LLM utilisée ; RAGAS est contourné proprement (`bypass_temperature`) |
-| Évaluation **incrémentale** (caches disque) | Une coupure ne perd rien ; chaque étape se relance gratuitement |
-| SQL en **lecture seule** + SELECT seul | Consigne de sécurité de la ressource pédagogique : jamais d'écriture par le LLM |
+Le corpus baseline dépend de `data/processed/prototype_easyocr_chunks.pkl`, artefact du prototype initial non versionné. Pour rejouer la baseline, restaurer ce fichier depuis l’archive de mission puis lancer `python indexer.py --corpus baseline`. Le corpus principal et la base SQLite se régénèrent depuis les sources avec les commandes du démarrage rapide. Les résumés JSON peuvent être régénérés avec `--reuse-reponses` ; le fichier `eval_agent_summary.json` actuellement présent correspond à une relance partielle de 3 questions, tandis que les deux CSV complets font foi pour les 22 questions.
 
-## 7. Limites connues (honnêteté technique)
+## Limites connues
 
-- Pas de données match par match : la table `matches` est prête mais vide — les
-  questions « sur les 5 derniers matchs » sont explicitement refusées, pas inventées.
-- La latence de l'agent (~1 min/question) convient à un analyste, pas au temps réel.
-- L'évaluation RAGAS utilise un LLM comme juge : variance possible d'une exécution à
-  l'autre (les mesures impossibles — NaN — sont comptées et publiées, jamais cachées).
+- **Jeu de développement de 22 questions**, sans held-out indépendant ; `numerique_04` reprend un few-shot SQL et `numerique_01` en reprend presque le patron.
+- **Pas d’effet causal isolé** : OCR, nettoyage, prompt, SQL et routage changent ensemble ; la baseline utilise aussi une autre infrastructure faute de clé Mistral.
+- **Une seule passe stochastique**, avec le même type de LLM pour générer et juger, sans dispersion inter-run ni annotation humaine en aveugle.
+- **Abstention non garantie**, comme le montre le cas « pancakes » ; une requête SQL exécutable peut aussi être sémantiquement fausse (seuil, filtre ou agrégat).
+- **Contextes RAGAS imparfaits pour un agent** : les tableaux SQL sont traités comme des contextes et, pour la réponse sans outil, des chunks ont été récupérés après coup.
+- **Données limitées aux agrégats de saison** : la table `matches` est vide ; aucune réponse sur les derniers matchs ou domicile/extérieur n’est calculable.
+- **Coût et latence** : 65,99 s en moyenne par question pour l’agent ; coût en tokens et euros non mesuré.
+- **OCR évalué par proxy** : réduction du bruit d’interface mesurée, mais aucun CER/WER sur vérité terrain annotée.
 
-## 8. Aller plus loin
+Pistes prioritaires : held-out indépendant, répétitions avec juge indépendant, exactitude SQL et abstention déterministes, garde-fou hors sujet, réécriture des questions bruitées et mesure des coûts.
 
-Le journal de bord (`docs/journal.md`) raconte chronologiquement décisions et
-obstacles — y compris les bugs Windows (chemins accentués et FAISS) et les bizarreries
-de la passerelle LLM. Bonne lecture, et bon match ! 🏀
+## English summary
+
+SportSee RAG Assistant is an OpenClassrooms project focused on **measuring LLM/RAG performance before improving it**. A 22-question development set compares a reconstructed vector-only prototype with an agent combining FAISS retrieval, read-only SQL tools and Pydantic validation. On the frozen RAGAS outputs, faithfulness improves from **0.5691 to 0.7720** and answer relevancy from **0.4083 to 0.6319**; numerical context precision rises from **0.0500 to 1.0000**. The repository includes the evaluation code, per-question CSVs, an offline test suite and a critical discussion of missing values, LLM-judge variance, few-shot leakage, failed abstention and the lack of an independent held-out set.
+
+---
+
+Projet OpenClassrooms P10 « Évaluez les performances d’un LLM » — **Thomas Thouvenin**, Data Analyst @ Amundi, Data Science & Ingénierie IA.

@@ -22,7 +22,6 @@ Usage CLI (démo sans agent) :
 import argparse
 import base64
 import hashlib
-import json
 import logging
 import sys
 from pathlib import Path

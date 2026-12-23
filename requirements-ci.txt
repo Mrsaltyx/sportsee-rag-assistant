@@ -1,0 +1,6 @@
+langchain-openai==0.3.35
+openai==2.54.0
+pydantic==2.13.5
+pydantic-settings==2.15.0
+pytest>=8,<10
+ruff>=0.14,<1

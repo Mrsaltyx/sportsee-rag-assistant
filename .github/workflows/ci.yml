@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+
+      - name: Installer les dépendances de test
+        run: pip install -r requirements-ci.txt
+
+      - name: Lint
+        run: ruff check . --select F
+
+      - name: Tests hors ligne
+        run: pytest -q
+        env:
+          RUN_LLM_TESTS: "0"

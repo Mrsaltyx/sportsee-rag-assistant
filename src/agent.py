@@ -41,7 +41,6 @@ import re
 import sys
 import time
 
-from src.config import settings
 from src.llm import get_langchain_llm
 from src.rag_chain import initialiser_logfire, repondre
 from src.vector_store import charger_store

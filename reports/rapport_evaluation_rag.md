@@ -1,5 +1,7 @@
 # Rapport de mise en place et d'évaluation du système RAG — SportSee
 
+> **Version de mission du 9 septembre 2026.** Pour les résultats consolidés et les limites du protocole, consulter en priorité le [rapport PDF du 28 octobre 2026](../docs/rapport_evaluation_rag.pdf). En cas de différence, cette version consolidée fait foi.
+
 **Projet** : Assistant intelligent d'analyse de performance (NBA) — mission « Évaluez les performances d'un LLM »
 **Auteur** : Data Scientist, équipe R&D SportSee
 **Date** : 9 septembre 2026
